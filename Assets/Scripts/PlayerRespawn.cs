@@ -2,13 +2,16 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerRespawn : MonoBehaviour
 {
-   public float fallLimit = -10f;
-   Vector3 startPos;
-   Rigidbody rb;
+    public float fallLimit = -10f;
+
+    Vector3 startPos;
+    Rigidbody rb;
+    GrappleGun grapple;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        grapple = GetComponent<GrappleGun>();
     }
     void Start()
     {
@@ -20,7 +23,9 @@ public class PlayerRespawn : MonoBehaviour
     }
     public void Respawn()
     {
+        if(grapple != null) grapple.StopGrapple();
         rb.linearVelocity = Vector3.zero;
-        transform.position = startPos;
+        rb.angularVelocity = Vector3.zero;
+        rb.position = startPos;
     }
 }

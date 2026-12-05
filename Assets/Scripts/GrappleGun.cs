@@ -28,7 +28,6 @@ public class GrappleGun : MonoBehaviour
         rope.positionCount = 0;
         rope.startWidth = 0.05f;
         rope.endWidth = 0.05f;
-
     }
     void Update()
     {
@@ -46,7 +45,9 @@ public class GrappleGun : MonoBehaviour
 
         rb.AddForce(toPoint.normalized * pullAcceleration, ForceMode.Acceleration);
         if(rb.linearVelocity.magnitude > maxPullSpeed)
+        {
             rb.linearVelocity = rb.linearVelocity.normalized * maxPullSpeed;
+        }
     }
     void LateUpdate()
     {
@@ -54,14 +55,15 @@ public class GrappleGun : MonoBehaviour
     }
     void StartGrapple()
     {
-        if(Physics.Raycast(cam.position,cam.forward, out RaycastHit hit, maxDistance, grappleMask))
+        if(Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, maxDistance, grappleMask))
         {
             grapplePoint = hit.point;
             isGrappling = true;
             rope.positionCount = 2;
+
         }
     }
-    void StopGrapple()
+    public void StopGrapple()
     {
         isGrappling = false;
         rope.positionCount = 0;

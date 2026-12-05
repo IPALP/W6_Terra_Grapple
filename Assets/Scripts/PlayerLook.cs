@@ -3,11 +3,11 @@ using UnityEngine.InputSystem;
 
 public class PlayerLook : MonoBehaviour
 {
-  public Transform cam;
-  public float sensitivity = 0.1f;
-  float pitch;
+    public Transform cam;
+    public float sensitivity = 0.1f;
+    float pitch;
 
-  void Start()
+    void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
         pitch = 0;

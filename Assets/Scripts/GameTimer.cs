@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using TMPro;
+using UnityEditor.UIElements;
+
 public class GameTimer : MonoBehaviour
 {
     public TMP_Text timerText;
@@ -10,19 +12,29 @@ public class GameTimer : MonoBehaviour
     float time;
     float best;
     bool running = true;
+    string bestKey;
 
     void Start()
     {
-        best = PlayerPrefs.GetFloat("BestTime", 0f);
+        bestKey = "BestTime_"+SceneManager.GetActiveScene().name;
+        best = PlayerPrefs.GetFloat(bestKey,0f);
         winText.gameObject.SetActive(false);
     }
-
     void Update()
     {
+        var k = Keyboard.current;
+        if(k == null ) return;
+        if(k.escapeKey.wasPressedThisFrame)
+        {
+            SceneManager.LoadScene("LevelSelect");
+            return;
+        }
         if(!running)
         {
-            if(Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            if(k.rKey.wasPressedThisFrame)
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            if(k.nKey.wasPressedThisFrame)
+                LoadNextLevel();
             return;
         }
         time +=Time.deltaTime;
@@ -33,14 +45,53 @@ public class GameTimer : MonoBehaviour
         if(!running) return;
         running = false;
 
-        if(best <= 0f || time<best)
-        {
-            best = time;
-            PlayerPrefs.SetFloat("BestTime", best);
-            PlayerPrefs.Save();
+        FreezePlayer();
+        UnlockNextLevel();
+        if(best <= 0f|| time<best)
+        {best = time;
+        PlayerPrefs.SetFloat(bestKey,best);
+        PlayerPrefs.Save();
         }
-
-        winText.text = "YOU WIN\nTime: " + time.ToString("F2")+"\nBest: "+ best.ToString("F2") + "\nPress R to restart";
+        string nextHint = HasNextLevel()? "N - next level" : "N - back to levels";
+        winText.text = "YOU WIN\nTime: "+time.ToString("F2") + "\nBest: "+best.ToString("F2")+"\n\nR - restart\n"+ nextHint+ "\nEsc - level select";
         winText.gameObject.SetActive(true);
     }
+    void FreezePlayer()
+    {
+        PlayerMovement player = FindFirstObjectByType<PlayerMovement>();
+        if(player == null) return;
+        GrappleGun grapple = player.GetComponent<GrappleGun>();
+        if(grapple != null)
+        {
+            grapple.StopGrapple();
+            grapple.enabled = false;
+        }
+        player.enabled = false;
+        Rigidbody rb = player.GetComponent<Rigidbody>();
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        rb.isKinematic = true;
+    }
+    bool HasNextLevel()
+    {
+        return SceneManager.GetActiveScene().buildIndex + 1< SceneManager.sceneCountInBuildSettings;
+    }
+
+    void LoadNextLevel()
+    {
+        if(HasNextLevel())
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex+1);
+        else
+            SceneManager.LoadScene("LevelSelect");
+    }
+    void UnlockNextLevel()
+    {
+        if(!HasNextLevel()) return;
+        int nextIndex = SceneManager.GetActiveScene().buildIndex+1;
+        string nextPath = SceneUtility.GetScenePathByBuildIndex(nextIndex);
+        string nextName = System.IO.Path.GetFileNameWithoutExtension(nextPath);
+        PlayerPrefs.SetInt("Unlocked_"+nextName,1);
+        PlayerPrefs.Save();
+    }
+
 }
