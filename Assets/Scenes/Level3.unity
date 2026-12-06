@@ -1480,7 +1480,6 @@ GameObject:
   - component: {fileID: 1580883159}
   - component: {fileID: 1580883158}
   - component: {fileID: 1580883165}
-  - component: {fileID: 1580883166}
   - component: {fileID: 1580883167}
   m_Layer: 0
   m_Name: Player
@@ -1505,6 +1504,7 @@ MonoBehaviour:
   runSpeed: 10
   jumpSpeed: 4.5
   groundCheckDistance: 1.1
+  airControl: 10
 --- !u!54 &1580883159
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1663,23 +1663,6 @@ MonoBehaviour:
   pullAcceleration: 40
   maxPullSpeed: 20
   stopDistance: 2
---- !u!114 &1580883166
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1580883157}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a0c88c367888475ab37b9e03cd580f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HeadBob
-  player: {fileID: 1580883158}
-  walkBobSpeed: 12
-  runBobSpeed: 16
-  bobAmount: 0.05
-  smoothing: 10
 --- !u!114 &1580883167
 MonoBehaviour:
   m_ObjectHideFlags: 0
